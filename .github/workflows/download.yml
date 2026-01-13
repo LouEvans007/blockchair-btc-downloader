@@ -1,0 +1,32 @@
+name: Download Blockchair BTC Addresses
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download file
+        run: |
+          echo "Starting download..."
+          wget --user-agent="Mozilla/5.0 (compatible; DataMiner/1.0)" \
+               --tries=10 \
+               --waitretry=30 \
+               --continue \
+               https://gz.blockchair.com/bitcoin/addresses/blockchair_bitcoin_addresses_latest.tsv.gz
+          ls -lh
+
+      - name: Create Release and upload
+        uses: softprops/action-gh-release@v2
+        with:
+          files: blockchair_bitcoin_addresses_latest.tsv.gz
+          tag_name: latest
+          name: Blockchair Bitcoin Addresses (Latest)
+          draft: false
+          prerelease: false
